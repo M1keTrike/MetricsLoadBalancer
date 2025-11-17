@@ -1,0 +1,90 @@
+<div class="dashboard-container">
+  <h1>🌡️ Temperature Metrics Dashboard</h1>
+
+  <!-- Latest Temperature Card -->
+  <div class="latest-card">
+    <h2>Latest Temperature</h2>
+    <div class="temperature-display" *ngIf="latestTemperature !== null">
+      {{ latestTemperature }}°C
+    </div>
+    <div *ngIf="latestTemperature === null" class="no-data">No data available</div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <!-- Loading Indicator -->
+  <div *ngIf="loading" class="loading">Loading...</div>
+
+  <!-- Chart Section -->
+  <div class="chart-section">
+    <h2>Temperature Evolution</h2>
+    <div class="chart-container">
+      <canvas id="temperatureChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Form Section -->
+  <div class="form-section">
+    <h2>Add New Metric</h2>
+    <form (ngSubmit)="submitMetric()" class="metric-form">
+      <div class="form-group">
+        <label for="temperature">Temperature (°C):</label>
+        <input 
+          type="number" 
+          id="temperature" 
+          [(ngModel)]="newMetric.temperature" 
+          name="temperature"
+          step="0.1"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="location">Location:</label>
+        <input 
+          type="text" 
+          id="location" 
+          [(ngModel)]="newMetric.location" 
+          name="location"
+          placeholder="default"
+        >
+      </div>
+
+      <button type="submit" [disabled]="loading">Submit Metric</button>
+    </form>
+  </div>
+
+  <!-- Table Section -->
+  <div class="table-section">
+    <h2>Historical Data</h2>
+    <table class="metrics-table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Temperature</th>
+          <th>Location</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let metric of paginatedMetrics">
+          <td>{{ formatDate(metric.timestamp) }}</td>
+          <td>{{ metric.temperature }}°C</td>
+          <td>{{ metric.location || 'N/A' }}</td>
+        </tr>
+        <tr *ngIf="metrics.length === 0">
+          <td colspan="3" class="no-data">No metrics available</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Pagination Controls -->
+    <div class="pagination" *ngIf="metrics.length > 0">
+      <button (click)="previousPage()" [disabled]="currentPage === 1">Previous</button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+</div>
